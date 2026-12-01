@@ -5,6 +5,9 @@ e o versionamento [SemVer](https://semver.org/lang/pt-BR/).
 
 ## [Não lançado]
 
+### Alterado
+- README com diagrama da arquitetura (o que existe e o que está planejado), status atual explícito na introdução e link do LinkedIn atualizado.
+
 ## [0.1.0] - 2026-10-19
 
 Fase 0 – Fundação concluída.

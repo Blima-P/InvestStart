@@ -9,9 +9,11 @@
 ![React](https://img.shields.io/badge/React-TypeScript-61DAFB?logo=react&logoColor=black)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-MIT-green)
 
-O **InvestStart** é uma aplicação web que, a cada execução, coleta dados atualizados do mercado e sugere
+O **InvestStart** vai ser uma aplicação web que, a cada execução, coleta dados atualizados do mercado e sugere
 oportunidades de investimento de forma **educativa**, considerando potencial de crescimento no curto e
 longo prazo, nível de risco e o perfil do investidor iniciante.
+
+**Hoje** só a fundação está pronta (fase 0): backend e frontend se comunicam, sobem com um comando no Docker e passam por lint, testes e build no CI. Coleta, análise e carteira ainda não foram implementadas.
 
 > ⚠️ **Aviso:** o InvestStart é um projeto educacional/Pessoal e **não constitui recomendação de investimento**.
 > Rentabilidade passada não garante rentabilidade futura. Consulte um profissional certificado antes de investir.
@@ -28,6 +30,37 @@ longo prazo, nível de risco e o perfil do investidor iniciante.
 | 5 – Publicação | ⚪ Não iniciada |
 
 Detalhes em [docs/PLANO.md](docs/PLANO.md).
+
+## 🏗️ Arquitetura
+
+```mermaid
+flowchart LR
+    navegador(["Navegador"])
+    subgraph compose["Docker Compose"]
+        frontend["<b>frontend</b><br/>React + TypeScript<br/>servido pelo nginx :8080"]
+        subgraph backend["backend · FastAPI :8000"]
+            api["api/<br/>rotas REST"]
+            collectors["collectors/<br/>coleta de dados"]
+            analysis["analysis/<br/>score e risco"]
+            portfolio["portfolio/<br/>carteira sugerida"]
+            db[("db/<br/>SQLite → PostgreSQL")]
+        end
+    end
+    fontes(["brapi · BCB SGS · Tesouro<br/>CoinGecko · yfinance"])
+
+    navegador --> frontend
+    frontend -- "/api/* (mesma origem)" --> api
+    api -.-> portfolio
+    portfolio -.-> analysis
+    analysis -.-> collectors
+    collectors -.-> fontes
+    collectors -.-> db
+
+    classDef planejado stroke-dasharray: 5 5
+    class collectors,analysis,portfolio,db,fontes planejado
+```
+
+Linhas e caixas tracejadas são o que está **planejado** (fases 1 a 3). O que existe hoje: o nginx serve o React e repassa `/api/*` para o FastAPI, então o navegador não precisa de CORS; a rota `/api/health` responde e o Docker Compose só sobe o frontend depois que ela fica saudável.
 
 ## 🎯 Público-alvo
 
@@ -113,7 +146,7 @@ InvestStart/
 
 ## 👤 Autor
 
-**Pedro Braga de Lima** · [GitHub](https://github.com/Blima-P) · [LinkedIn](https://www.linkedin.com/in/pedro-braga-de-lima-633717303/) · [Portfólio](https://blima-p.github.io/Portfolio/)
+**Pedro Braga de Lima** · [GitHub](https://github.com/Blima-P) · [LinkedIn](https://www.linkedin.com/in/pedrobragadelima/) · [Portfólio](https://blima-p.github.io/Portfolio/)
 
 ## 📄 Licença
 
